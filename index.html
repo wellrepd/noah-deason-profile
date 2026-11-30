@@ -38,11 +38,16 @@
 
   .hero { position: relative; background: var(--field-dark); color: var(--chalk); overflow: hidden;
     display: flex; flex-direction: column; min-height: min(100vh, 900px); }
-  .hero-photo { position: absolute; top: 0; right: 0; bottom: 0; width: 58%; }
-  .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 46% 38%; }
-  .hero-photo::after { content: ""; position: absolute; inset: 0;
+  .hero-stage { position: relative; flex: 1; display: flex; flex-direction: column; }
+  .hero-photo { position: absolute; top: 0; right: 0; bottom: 0; width: 58%; z-index: 0; }
+  .hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus) 38%; opacity: 0; }
+  .hero-photo img.prev { opacity: 1; z-index: 1; }
+  .hero-photo img.on { opacity: 1; z-index: 2; }
+  .hero-photo img.on.fade { animation: hero-fade 1.4s ease both; }
+  @keyframes hero-fade { from { opacity: 0; } to { opacity: 1; } }
+  .hero-photo::after { content: ""; position: absolute; inset: 0 0 0 -2px; z-index: 3;
     background: linear-gradient(90deg, var(--field-dark) 0%, rgba(5,15,38,0.55) 14%, rgba(5,15,38,0) 36%),
-                linear-gradient(0deg, var(--field-dark) 0%, rgba(5,15,38,0.65) 14%, rgba(5,15,38,0) 34%); }
+                linear-gradient(0deg, var(--field-dark) 0%, rgba(5,15,38,0.35) 7%, rgba(5,15,38,0) 22%); }
   .hero-main { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center;
     padding: 36px 0 20px clamp(24px, 5vw, 88px); }
   .hero-copy { width: 52%; min-width: 440px; }
@@ -73,9 +78,9 @@
   @media (max-width: 860px) {
     .hero { min-height: 0; }
     .hero-photo { position: relative; width: 100%; height: min(32vh, 420px); min-height: 230px; }
-    .hero-photo img { object-position: 42% 32%; }
-    .hero-photo::after { background: linear-gradient(0deg, var(--field-dark) 0%, rgba(5,15,38,0) 42%); }
-    .hero-main { padding: 0 20px 18px; margin-top: -30px; }
+    .hero-photo img { object-position: var(--focus-phone) 32%; }
+    .hero-photo::after { background: linear-gradient(0deg, var(--field-dark) 0%, rgba(5,15,38,0) 20%); }
+    .hero-main { padding: 0 20px 18px; }
     .hero-copy { width: 100%; min-width: 0; }
     .kicker { font-size: 13px; letter-spacing: 0.18em; margin-bottom: 8px; }
     h1 { font-size: min(20vw, 130px); margin-bottom: 10px; }
@@ -251,7 +256,15 @@
 <body>
 
 <header class="hero">
-  <div class="hero-photo"><img src="images/IMG_6934.jpeg" alt="Noah Deason, number 2, swinging in a night game for Klein Collins"></div>
+  <div class="hero-stage">
+  <div class="hero-photo">
+    <img class="on" src="images/hero-6.jpg" alt="Noah Deason, number 2, swinging in a night game for Klein Collins" fetchpriority="high" style="--focus: 40%; --focus-phone: 42%">
+    <img data-src="images/hero-2.jpg" alt="Noah Deason, number 2, standing on base for Klein Collins" aria-hidden="true" decoding="async" style="--focus: 35%; --focus-phone: 48%">
+    <img data-src="images/hero-1.jpg" alt="Noah Deason driving a pitch in a day game" aria-hidden="true" decoding="async" style="--focus: 0%; --focus-phone: 12%">
+    <img data-src="images/hero-4.jpg" alt="Noah Deason in his batting stance in a night game" aria-hidden="true" decoding="async" style="--focus: 0%; --focus-phone: 4%">
+    <img data-src="images/hero-3.jpg" alt="Noah Deason squared to bunt" aria-hidden="true" decoding="async" style="--focus: 0%; --focus-phone: 8%">
+    <img data-src="images/hero-5.jpg" alt="Klein Collins players celebrating a walk-off win at Tiger Field" aria-hidden="true" decoding="async" style="--focus: 42%; --focus-phone: 50%">
+  </div>
   <div class="hero-main">
     <div class="hero-copy">
       <p class="kicker">Uncommitted &bull; Class of 2027</p>
@@ -266,6 +279,7 @@
         <a class="btn ghost" href="#contact">Contact Noah</a>
       </div>
     </div>
+  </div>
   </div>
   <ul class="metrics" aria-label="Measurables">
       <li><b>6'6"</b><span>Height</span></li>
@@ -473,6 +487,45 @@
   </div>
 </footer>
 
+<script>
+  // Hero slideshow: about 5 s per photo; each next photo is fetched only when it is
+  // about to be shown. No motion for visitors who ask for reduced motion.
+  (function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.hero-photo img'));
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var current = 0, timer = null;
+    function load(img) {
+      if (img.getAttribute('data-src')) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); }
+      return img.decode ? img.decode() : Promise.resolve();
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (!still.matches && !document.hidden) timer = setTimeout(advance, 5000);
+    }
+    function advance() {
+      if (slides.length < 2) return;
+      var next = (current + 1) % slides.length;
+      load(slides[next]).then(function () {
+        if (still.matches || document.hidden) return;
+        slides.forEach(function (s) { s.classList.remove('prev'); });
+        slides[current].classList.remove('on', 'fade');
+        slides[current].classList.add('prev');
+        slides[current].setAttribute('aria-hidden', 'true');
+        slides[next].classList.add('on', 'fade');
+        slides[next].removeAttribute('aria-hidden');
+        current = next;
+        schedule();
+      }, function () {  // a photo that fails to load is dropped from the rotation
+        slides.splice(next, 1);
+        if (next < current) current--;
+        schedule();
+      });
+    }
+    if (still.addEventListener) still.addEventListener('change', schedule);
+    document.addEventListener('visibilitychange', schedule);
+    window.addEventListener('load', schedule);
+  })();
+</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>
   // Layer 3: campaign source capture (?src=...), no PII
