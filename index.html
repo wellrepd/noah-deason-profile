@@ -277,21 +277,10 @@
   .video-item-title { font-family: 'Oswald', sans-serif; font-weight: 500; font-size: 15px; }
   .video-item-arrow { color: var(--clay); font-weight: 600; }
 
-  .coach-grid { display: grid; gap: 12px; margin-top: 4px; }
   .color-band { position: relative; left: 50%; right: 50%; margin-left: -50vw; margin-right: -50vw; width: 100vw; padding: 48px 0; border-bottom: none; }
   .about-band { background: var(--chalk); }
   .academics-band { background: var(--paper); }
   .videos-band { background: var(--paper); }
-  .references-section { background: var(--field-dark); position: relative; left: 50%; right: 50%; margin-left: -50vw; margin-right: -50vw; width: 100vw; padding: 48px 0; border-bottom: none; }
-  .references-section h2 { color: var(--chalk); }
-  .references-section .col { padding: 0 32px; }
-  .references-section .coach { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 14px 18px; font-size: 15px; color: #cdd5e0; line-height: 1.55; box-shadow: none; }
-  .references-section .coach strong { color: var(--chalk); font-weight: 600; }
-  .references-section .coach a { color: var(--gold); }
-  .coach { background: var(--chalk); border: 1px solid var(--paper-line); border-radius: 10px; padding: 14px 18px; font-size: 15px; color: var(--charcoal-dim); line-height: 1.55; box-shadow: 0 4px 14px -10px rgba(10,20,40,0.2); }
-  .coach strong { color: var(--charcoal); font-weight: 600; }
-  .coach a { color: var(--field-2); }
-
   footer { position: relative; background: var(--chalk); color: var(--charcoal); padding: 32px 32px; margin-top: 8px; border-top: 1px solid var(--paper-line); }
   .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 60px; max-width: 1500px; margin: 0 auto; }
   @media (max-width: 900px) {
@@ -518,31 +507,6 @@
   </a>
 </div>
 
-<main class="col">
-  <section class="references-section">
-    <div class="col">
-      <h2>References</h2>
-      <div class="coach-grid">
-        <div class="coach">
-          <strong>Chris Griffin</strong> &mdash; Head Coach, Klein Collins High School<br>
-          (713) 703-4017 &middot; <a href="mailto:jgriffin1@kleinisd.net">jgriffin1@kleinisd.net</a>
-        </div>
-        <div class="coach">
-          <strong>Tyler King</strong> &mdash; Director of Baseball Recruitment, Houston Wildcatters<br>
-          (713) 557-1026 &middot; <a href="mailto:tyler.king@houstonwildcatters.com">tyler.king@houstonwildcatters.com</a>
-        </div>
-        <div class="coach">
-          <strong>Coach Jose Flores</strong> &mdash; Head Coach, Houston Wildcatters
-        </div>
-        <div class="coach">
-          <strong>Coach Auntwan Riggins</strong> &mdash; Personal Instructor<br>
-          (832) 372-8514
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
 <div class="x-follow-band strong">
   <a href="https://x.com/NoahDeason22" target="_blank" rel="noopener">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117Z"/></svg>
@@ -614,21 +578,6 @@
     document.querySelectorAll('footer a[href*="wildcattersbaseball.org"]').forEach(function(a) {
       a.addEventListener('click', function() { noahTrack('wildcatters_click'); });
     });
-    // references_view -- fire once when the References section enters view
-    var refSection = document.querySelector('.references-section');
-    if (refSection && window.IntersectionObserver) {
-      var seen = false;
-      var io = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-          if (entry.isIntersecting && !seen) {
-            seen = true;
-            noahTrack('references_view');
-            io.disconnect();
-          }
-        });
-      }, { threshold: 0.4 });
-      io.observe(refSection);
-    }
   });
 </script>
 <script>
@@ -681,7 +630,7 @@
     if (window.IntersectionObserver) {
       var names = [
         ['.videos-band', 'videos'], ['.x-follow-band', 'follow_on_x'], ['.gallery-section', 'gallery'],
-        ['.references-section', 'references'], ['footer', 'footer']
+        ['footer', 'footer']
       ];
       names.forEach(function (pair) {
         var el = document.querySelector(pair[0]);
