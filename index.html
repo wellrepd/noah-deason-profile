@@ -113,14 +113,15 @@
   .highlights-band h2 { color: var(--chalk); }
   .highlight-video { position: relative; max-width: 1100px; aspect-ratio: 16 / 9; margin-top: 22px; border-radius: 6px; overflow: hidden; background: #000; box-shadow: 0 24px 48px -20px rgba(0,0,0,0.6); }
   .highlight-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .strengths { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 56px; margin-top: 26px; }
+  .strengths { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 56px; margin-top: 26px; }
   .strengths article { border-top: 1px solid rgba(212,177,62,0.45); padding: 24px 0 10px; }
   .s-num { font: italic 900 clamp(54px, 6vw, 84px)/0.95 var(--display); color: var(--gold); margin: 0; }
   .s-num span { font: 700 15px/1 var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #cdd5e0; margin-left: 12px; }
   .strengths h3 { font: 800 28px/1.1 var(--display); text-transform: uppercase; margin: 8px 0; }
   .strengths p { color: #dbe1ec; }
   .makeup { margin: 26px 0 0; padding-top: 22px; border-top: 2px solid var(--gold); font: 700 clamp(20px, 2.2vw, 30px)/1.3 var(--display); }
-  @media (max-width: 700px) { .strengths { grid-template-columns: 1fr; } .band { padding: 52px 0; } .wrap { padding: 0 20px; } }
+  @media (max-width: 960px) { .strengths { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .band { padding: 52px 0; } .wrap { padding: 0 20px; } }
 
   .featured-video-wrap { position: relative; z-index: 2; margin-top: 32px; }
   .featured-video {
@@ -327,10 +328,6 @@
         <p class="s-num">6&#39;6&quot;<span>frame in center field</span></p>
         <h3>Range in center</h3>
         <p>The center fielder covers the most ground. Size, speed and early reads help take away hits in the gaps and keep innings short for the pitching staff.</p>
-      </article>
-      <article>
-        <h3>Arm that holds runners</h3>
-        <p>A strong throw from center can make a runner think twice about the next base, and gives the defense a chance to cut one down at third or home.</p>
       </article>
     </div>
     <p class="makeup">Varsity since freshman year. Added 12 lbs of muscle this fall. 3.68 / 4.0 GPA.</p>
